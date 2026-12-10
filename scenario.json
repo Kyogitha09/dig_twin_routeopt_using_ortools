@@ -1,0 +1,158 @@
+{
+  "scenario_id": "DELHI-SAMPLE-01",
+  "label": "Synthetic sample",
+  "units": {
+    "distance": "km",
+    "demand": "cartons",
+    "time": "HH:MM local"
+  },
+  "routing": {
+    "average_speed_kmh": 35,
+    "drop_penalty_cost": 100000,
+    "time_limit_seconds": 4
+  },
+  "depot": {
+    "id": "DEPOT-01",
+    "label": "Central Depot",
+    "latitude": 28.6139,
+    "longitude": 77.209
+  },
+  "stores": [
+    {
+      "id": "STORE-01",
+      "label": "Store 1",
+      "latitude": 28.6315,
+      "longitude": 77.2167,
+      "demand_cartons": 12,
+      "time_window": ["08:00", "12:00"],
+      "service_minutes": 20
+    },
+    {
+      "id": "STORE-02",
+      "label": "Store 2",
+      "latitude": 28.6514,
+      "longitude": 77.1907,
+      "demand_cartons": 16,
+      "time_window": ["09:00", "13:00"],
+      "service_minutes": 25
+    },
+    {
+      "id": "STORE-03",
+      "label": "Store 3",
+      "latitude": 28.5677,
+      "longitude": 77.2433,
+      "demand_cartons": 10,
+      "time_window": ["08:30", "12:30"],
+      "service_minutes": 20
+    },
+    {
+      "id": "STORE-04",
+      "label": "Store 4",
+      "latitude": 28.5244,
+      "longitude": 77.2066,
+      "demand_cartons": 14,
+      "time_window": ["10:00", "14:00"],
+      "service_minutes": 25
+    },
+    {
+      "id": "STORE-05",
+      "label": "Store 5",
+      "latitude": 28.5921,
+      "longitude": 77.046,
+      "demand_cartons": 18,
+      "time_window": ["09:00", "14:00"],
+      "service_minutes": 30
+    },
+    {
+      "id": "STORE-06",
+      "label": "Store 6",
+      "latitude": 28.4595,
+      "longitude": 77.0266,
+      "demand_cartons": 20,
+      "time_window": ["10:00", "15:00"],
+      "service_minutes": 30
+    },
+    {
+      "id": "STORE-07",
+      "label": "Store 7",
+      "latitude": 28.5355,
+      "longitude": 77.391,
+      "demand_cartons": 16,
+      "time_window": ["09:00", "13:00"],
+      "service_minutes": 25
+    },
+    {
+      "id": "STORE-08",
+      "label": "Store 8",
+      "latitude": 28.6692,
+      "longitude": 77.4538,
+      "demand_cartons": 11,
+      "time_window": ["10:00", "15:00"],
+      "service_minutes": 20
+    },
+    {
+      "id": "STORE-09",
+      "label": "Store 9",
+      "latitude": 28.7495,
+      "longitude": 77.0565,
+      "demand_cartons": 13,
+      "time_window": ["08:30", "13:30"],
+      "service_minutes": 20
+    },
+    {
+      "id": "STORE-10",
+      "label": "Store 10",
+      "latitude": 28.4089,
+      "longitude": 77.3178,
+      "demand_cartons": 15,
+      "time_window": ["09:30", "14:30"],
+      "service_minutes": 25
+    }
+  ],
+  "trucks": [
+    {
+      "id": "TRUCK-A",
+      "label": "Truck A",
+      "type": "Compact",
+      "capacity_cartons": 32,
+      "fixed_cost": 450,
+      "cost_per_km": 18,
+      "max_route_km": 180,
+      "max_driving_hours": 8
+    },
+    {
+      "id": "TRUCK-B",
+      "label": "Truck B",
+      "type": "Standard",
+      "capacity_cartons": 48,
+      "fixed_cost": 650,
+      "cost_per_km": 24,
+      "max_route_km": 240,
+      "max_driving_hours": 9
+    },
+    {
+      "id": "TRUCK-C",
+      "label": "Truck C",
+      "type": "Large",
+      "capacity_cartons": 64,
+      "fixed_cost": 850,
+      "cost_per_km": 31,
+      "max_route_km": 300,
+      "max_driving_hours": 10
+    },
+    {
+      "id": "TRUCK-D",
+      "label": "Truck D",
+      "type": "Extra Large",
+      "capacity_cartons": 80,
+      "fixed_cost": 1100,
+      "cost_per_km": 39,
+      "max_route_km": 360,
+      "max_driving_hours": 11
+    }
+  ],
+  "depot_schedule": {
+    "start_time": "05:00",
+    "latest_return_time": "20:00"
+  }
+}

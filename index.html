@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#023745">
+  <title>Delivery Routing Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Delivery Routing Demo">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span><strong>Delivery Routing Demo</strong><small>Single-scenario route planning</small></span>
+      </a>
+      <span class="source-badge"><i></i>Synthetic sample</span>
+      <span class="sim-badge">Simulated movement · not live GPS</span>
+      <div class="top-clock"><span id="clock">--:--</span><small id="simState">Ready to optimise</small></div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel">
+        <section class="card scenario-card">
+          <div class="card-heading"><div><span class="eyebrow">FIXED SCENARIO</span><h1>Delhi NCR sample</h1></div><span class="sample-chip">DEMO</span></div>
+          <div class="scenario-facts">
+            <div><span>Distribution point</span><strong id="depotLabel">Central Depot</strong></div>
+            <div><span>Stops</span><strong id="storeCount">10 stores</strong></div>
+            <div><span>Fleet</span><strong id="fleetCount">4 truck types</strong></div>
+          </div>
+          <div class="constraints">
+            <div class="subheading">Fleet limits</div>
+            <div id="fleetLimits" class="fleet-limits"></div>
+            <div class="subheading extra-heading">Store windows &amp; service</div>
+            <div id="storeWindows" class="store-windows"></div>
+            <div id="depotWindow" class="depot-window"></div>
+          </div>
+          <button id="optimiseBtn" class="button primary" type="button"><span aria-hidden="true">✦</span> Optimise</button>
+          <div id="statusMessage" class="status-message" role="status">Ready. Optimise the fixed synthetic sample to calculate routes.</div>
+        </section>
+
+        <section id="resultsSection" class="card results-card" hidden>
+          <div class="section-title"><h2>Solver results</h2><span id="solverBadge" class="chip">OR-Tools</span></div>
+          <div class="result-grid">
+            <div class="metric"><span>Trips</span><strong id="tripsValue">—</strong></div>
+            <div class="metric"><span>Distance</span><strong id="distanceValue">—</strong></div>
+            <div class="metric"><span>Fleet fill</span><strong id="fillValue">—</strong></div>
+            <div class="metric"><span>Operating cost</span><strong id="costValue">—</strong></div>
+          </div>
+          <div id="unservedNotice" class="unserved-notice" hidden></div>
+          <div class="baseline-line"><span>Saving vs one-truck-per-store baseline</span><strong id="savingValue">—</strong></div>
+          <p id="baselineNote" class="muted note"></p>
+        </section>
+
+        <section id="routesSection" class="card routes-card" hidden>
+          <div class="section-title"><h2>Truck plans</h2><button id="clearSelection" class="quiet-button" type="button">Clear focus</button></div>
+          <div id="truckPlans" class="truck-plans"></div>
+        </section>
+
+        <section class="card timeline-card">
+          <div class="section-title"><h2>Event log</h2><span id="eventCount" class="muted">0 events</span></div>
+          <div id="eventLog" class="event-log"><p class="empty-state">Events appear as the simulated clock advances.</p></div>
+        </section>
+      </aside>
+
+      <section class="map-panel" aria-label="Delivery route map">
+        <div class="map-toolbar">
+          <div class="map-title"><strong>Delivery network</strong><span id="mapCaption">Optimise to calculate the sample routes</span></div>
+          <div class="simulation-controls">
+            <span class="sim-label"><i></i>SIMULATED</span>
+            <button id="playBtn" class="button map-button" type="button" disabled aria-label="Play simulation">▶ <span>Play</span></button>
+            <button id="pauseBtn" class="button map-button" type="button" disabled aria-label="Pause simulation">Ⅱ <span>Pause</span></button>
+            <button id="resetBtn" class="button map-button" type="button" disabled aria-label="Reset simulation">↺ <span>Reset</span></button>
+            <label class="speed-control">Speed
+              <select id="speedSelect" disabled>
+                <option value="1">1×</option>
+                <option value="5" selected>5×</option>
+                <option value="15">15×</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="map-frame">
+          <svg id="map" viewBox="0 0 1200 800" role="img" aria-label="Synthetic delivery route map">
+            <g id="mapLayer"></g>
+          </svg>
+          <div class="map-legend">
+            <span><i class="legend-depot"></i>Central Depot</span>
+            <span><i class="legend-store"></i>Store / stop number</span>
+            <span><i class="legend-truck"></i>Simulated truck</span>
+            <span><i class="legend-dashed"></i>Approximate path</span>
+          </div>
+          <div id="geometryNotice" class="geometry-notice" hidden></div>
+          <div class="sim-clock"><span>SIMULATION TIME</span><strong id="simulationClock">--:--</strong></div>
+          <div id="mapEmpty" class="map-empty">
+            <div class="empty-icon">⌖</div>
+            <strong>Routes will appear here</strong>
+            <span>Optimise the fixed synthetic scenario to view road paths and simulated trucks.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
