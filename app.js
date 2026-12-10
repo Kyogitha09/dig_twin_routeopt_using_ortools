@@ -3,7 +3,9 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const OSRM_BASE = "https://router.project-osrm.org/route/v1/driving";
 const GEOMETRY_CACHE_PREFIX = "delivery-demo-road-leg-v1:";
-const ROUTE_COLORS = ["#0e7c86", "#f64f18", "#4d63c9", "#8a44c8"];
+const ROUTE_COLORS = ["--truck-a", "--truck-b", "--truck-c", "--truck-d"].map(
+  (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
+);
 const MINUTES_PER_REAL_SECOND = 1;
 const COORDINATE_DIGITS = 5;
 
@@ -428,7 +430,7 @@ function renderMap() {
       marker.append(svgElement("circle", { cx: 0, cy: 0, r: 13, fill: color }));
       const arrow = svgElement("path", {
         d: "M -7 -6 L 8 0 L -7 6 L -3 0 Z",
-        fill: "#fff",
+        fill: "var(--bg)",
       });
       marker.append(arrow);
       const title = svgElement("title");
