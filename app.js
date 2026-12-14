@@ -257,6 +257,12 @@ function renderResults() {
   element("distanceValue").textContent = `${totals.distance_km.toFixed(1)} km`;
   element("fillValue").textContent = `${totals.fill_percent.toFixed(1)}%`;
   element("costValue").textContent = formatCurrency(totals.vehicle_cost);
+  element("dashServed").textContent = `${totals.served_stores}/${totals.served_stores + totals.unserved_stores}`;
+  element("dashServedNote").textContent = totals.unserved_stores ? `${totals.unserved_stores} stops unserved` : "All planned stops assigned";
+  element("dashRoutes").textContent = totals.trips;
+  element("dashDistance").textContent = `${totals.distance_km.toFixed(1)} km`;
+  element("dashFill").textContent = `${totals.fill_percent.toFixed(1)}%`;
+  element("dashCost").textContent = formatCurrency(totals.vehicle_cost);
   const unserved = state.result.unserved_stores;
   element("unservedNotice").hidden = unserved.length === 0;
   element("unservedNotice").textContent = unserved.length
@@ -644,10 +650,10 @@ async function optimise() {
       headers: { "Content-Type": "application/json" },
       body: "{}",
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
-    renderOrchestration(payload);
-    payload = payload.result;
+    const job = await response.json();
+    if (!response.ok) throw new Error(job.error || `Request failed with HTTP ${response.status}`);
+    renderOrchestration(job);
+    const payload = job.result;
     state.result = payload;
     state.selectedTruckId = null;
     const activeRoutes = payload.routes.filter((route) => route.used);

@@ -15,17 +15,24 @@
     <header class="topbar">
       <a class="brand" href="/" aria-label="Delivery Routing Demo">
         <span class="brand-mark" aria-hidden="true">D</span>
-        <span><strong>Delivery Routing Demo</strong><small>Single-scenario route planning</small></span>
+      <span><strong>Route Operations</strong><small>Adaptive dispatch command centre</small></span>
       </a>
       <span class="source-badge"><i></i>Adaptive routing · Delhi sample</span>
       <span class="sim-badge">Simulated movement · not live GPS</span>
       <div class="top-clock"><span id="clock">--:--</span><small id="simState">Ready to optimise</small></div>
     </header>
 
+    <section class="kpi-strip" aria-label="Route performance summary">
+      <article><span>DELIVERIES SERVED</span><strong id="dashServed">—</strong><small id="dashServedNote">10 planned stops</small></article>
+      <article><span>ACTIVE ROUTES</span><strong id="dashRoutes">—</strong><small>Solver assigned vehicles</small></article>
+      <article><span>TOTAL DISTANCE</span><strong id="dashDistance">—</strong><small>Estimated road kilometres</small></article>
+      <article><span>FLEET UTILISATION</span><strong id="dashFill">—</strong><small>Delivered load / capacity</small></article>
+      <article><span>ESTIMATED COST</span><strong id="dashCost">—</strong><small>Vehicle operating cost</small></article>
+    </section>
     <main class="workspace">
       <aside class="panel">
         <section class="card scenario-card">
-          <div class="card-heading"><div><span class="eyebrow">SCENARIO</span><h1>Delhi NCR sample</h1></div><span class="sample-chip">DEMO</span></div>
+          <div class="card-heading"><div><span class="eyebrow">ACTIVE SCENARIO</span><h1>Delhi NCR delivery network</h1></div><span class="sample-chip">DEMO</span></div>
           <div class="scenario-facts">
             <div><span>Distribution point</span><strong id="depotLabel">Central Depot</strong></div>
             <div><span>Stops</span><strong id="storeCount">10 stores</strong></div>
@@ -39,7 +46,7 @@
             <div id="depotWindow" class="depot-window"></div>
           </div>
           <button id="optimiseBtn" class="button primary" type="button"><span aria-hidden="true">✦</span> Run adaptive optimisation</button>
-          <div id="statusMessage" class="status-message" role="status">Ready. Optimise the fixed synthetic sample to calculate routes.</div>
+          <div id="statusMessage" class="status-message" role="status">Ready to plan. Run adaptive optimisation to assign vehicles and stops.</div>
         </section>
 
         <section id="resultsSection" class="card results-card" hidden>
