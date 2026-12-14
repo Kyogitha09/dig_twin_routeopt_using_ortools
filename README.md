@@ -5,14 +5,14 @@ Local route-planning application for the included Delhi NCR sample. The current 
 ## Requirements
 
 - Windows 10/11
-- Python 3.11 or 3.12
+- Python 3.13 (tested with OR-Tools 9.15.6755; Python 3.15 is not supported by the installed solver package)
 - Internet access is optional. OpenStreetMap OSRM road geometry is requested by the browser when available; the optimiser itself uses the local great-circle distance estimate with a configurable detour factor.
 
 ## Start in PowerShell
 
 ```powershell
 cd "C:\Users\syrin0087\Desktop\routeopt module 1"
-py -3.12 -m venv .venv
+& "$env:LOCALAPPDATA\Python\pythoncore-3.13-64\python.exe" -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python backend.py
