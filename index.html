@@ -17,7 +17,7 @@
         <span class="brand-mark" aria-hidden="true">D</span>
         <span><strong>Delivery Routing Demo</strong><small>Single-scenario route planning</small></span>
       </a>
-      <span class="source-badge"><i></i>Synthetic sample</span>
+      <span class="source-badge"><i></i>Adaptive routing · Delhi sample</span>
       <span class="sim-badge">Simulated movement · not live GPS</span>
       <div class="top-clock"><span id="clock">--:--</span><small id="simState">Ready to optimise</small></div>
     </header>
@@ -25,7 +25,7 @@
     <main class="workspace">
       <aside class="panel">
         <section class="card scenario-card">
-          <div class="card-heading"><div><span class="eyebrow">FIXED SCENARIO</span><h1>Delhi NCR sample</h1></div><span class="sample-chip">DEMO</span></div>
+          <div class="card-heading"><div><span class="eyebrow">SCENARIO</span><h1>Delhi NCR sample</h1></div><span class="sample-chip">DEMO</span></div>
           <div class="scenario-facts">
             <div><span>Distribution point</span><strong id="depotLabel">Central Depot</strong></div>
             <div><span>Stops</span><strong id="storeCount">10 stores</strong></div>
@@ -38,7 +38,7 @@
             <div id="storeWindows" class="store-windows"></div>
             <div id="depotWindow" class="depot-window"></div>
           </div>
-          <button id="optimiseBtn" class="button primary" type="button"><span aria-hidden="true">✦</span> Optimise</button>
+          <button id="optimiseBtn" class="button primary" type="button"><span aria-hidden="true">✦</span> Run adaptive optimisation</button>
           <div id="statusMessage" class="status-message" role="status">Ready. Optimise the fixed synthetic sample to calculate routes.</div>
         </section>
 
@@ -53,6 +53,17 @@
           <div id="unservedNotice" class="unserved-notice" hidden></div>
           <div class="baseline-line"><span>Saving vs one-truck-per-store baseline</span><strong id="savingValue">—</strong></div>
           <p id="baselineNote" class="muted note"></p>
+        </section>
+
+        <section id="intelligenceSection" class="card" hidden>
+          <div class="section-title"><h2>Orchestration trace</h2><span id="jobBadge" class="chip">Job</span></div>
+          <div id="agentTrace" class="agent-trace"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-title"><h2>Solver availability</h2><button id="historyRefresh" class="quiet-button" type="button">History</button></div>
+          <div id="solverAvailability" class="solver-availability">Checking local solver adapters…</div>
+          <div id="historyList" class="history-list" hidden></div>
         </section>
 
         <section id="routesSection" class="card routes-card" hidden>

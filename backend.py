@@ -5,18 +5,27 @@ from __future__ import annotations
 import json
 import math
 import mimetypes
+import sqlite3
+import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from datetime import datetime, timezone
 
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
 from distance import ApproximateRoadDistance, DistanceProvider
+from agents.adaptive_execution import AdaptiveExecutionAgent
+from agents.evaluation import EvaluationAgent
+from agents.problem_understanding import ProblemUnderstandingAgent
+from agents.solver_selection import SolverSelectionAgent
 
 
 ROOT = Path(__file__).resolve().parent
 SCENARIO_PATH = ROOT / "scenario.json"
+HISTORY_PATH = ROOT / "routeopt.sqlite3"
 COST_SCALE = 100
 DISTANCE_SCALE = 1000
 
@@ -27,6 +36,53 @@ class ScenarioError(ValueError):
 
 class InfeasibleError(RuntimeError):
     pass
+
+
+def record_job(job: dict) -> None:
+    """Persist auditable orchestration output in a small local SQLite history."""
+    with sqlite3.connect(HISTORY_PATH) as connection:
+        connection.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, status TEXT NOT NULL, scenario_id TEXT NOT NULL, payload TEXT NOT NULL)")
+        connection.execute("INSERT INTO jobs VALUES (?, ?, ?, ?, ?)", (job["id"], job["created_at"], job["status"], job["scenario_id"], json.dumps(job, ensure_ascii=False)))
+
+
+def list_jobs() -> list[dict]:
+    with sqlite3.connect(HISTORY_PATH) as connection:
+        connection.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, status TEXT NOT NULL, scenario_id TEXT NOT NULL, payload TEXT NOT NULL)")
+        rows = connection.execute("SELECT payload FROM jobs ORDER BY created_at DESC LIMIT 50").fetchall()
+    return [json.loads(row[0]) for row in rows]
+
+
+def solver_capabilities() -> dict:
+    """Report real installed adapters; never imply unsupported engines ran."""
+    import importlib.util
+    return {
+        "ortools": {"available": importlib.util.find_spec("ortools") is not None, "adapter": "native", "variants": ["CVRP", "heterogeneous fleet", "time windows", "optional visits"]},
+        "pyvrp": {"available": importlib.util.find_spec("pyvrp") is not None, "adapter": "not integrated", "variants": []},
+        "vroom": {"available": False, "adapter": "not integrated", "variants": [], "reason": "No VROOM service configured"},
+    }
+
+
+def run_adaptive_job(scenario: dict) -> dict:
+    """Execute four explainable agents around the genuine OR-Tools adapter."""
+    started = time.perf_counter()
+    parsed = validate_scenario(scenario)
+    capabilities = solver_capabilities()
+    profile = ProblemUnderstandingAgent().run(scenario, validate_scenario)
+    plan = SolverSelectionAgent().run(profile, capabilities, parsed["routing"]["time_limit_seconds"])
+    if not plan["selected_solvers"]:
+        raise RuntimeError("No installed, integrated solver is available")
+    result, executions = AdaptiveExecutionAgent().run(plan, scenario, solve_scenario)
+    evaluation = EvaluationAgent().run(scenario, result)
+    elapsed = round(time.perf_counter() - started, 4)
+    job = {
+        "id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(), "status": "completed",
+        "scenario_id": scenario.get("scenario_id", "SAMPLE"), "profile": profile, "plan": plan,
+        "executions": executions,
+        "evaluation": evaluation,
+        "result": result,
+    }
+    record_job(job)
+    return job
 
 
 def minutes_from_clock(value: str) -> int:
@@ -591,6 +647,12 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
+        if path == "/api/health":
+            self._send_json({"status": "ok", "solvers": solver_capabilities()})
+            return
+        if path == "/api/history":
+            self._send_json({"jobs": list_jobs()})
+            return
         relative = "index.html" if path == "/" else path.lstrip("/")
         target = (ROOT / relative).resolve()
         if ROOT.resolve() not in target.parents and target != ROOT.resolve():
@@ -608,16 +670,30 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:
-        if urlparse(self.path).path != "/optimise":
+        path = urlparse(self.path).path
+        if path not in ("/optimise", "/api/optimise"):
             self._send_json({"error": "Not found"}, 404)
             return
         try:
-            scenario = load_scenario()
-            self._send_json(solve_scenario(scenario))
+            length = int(self.headers.get("Content-Length", "0"))
+            if length > 2_000_000:
+                self._send_json({"error": "Request body exceeds 2 MB"}, 413)
+                return
+            body = self.rfile.read(length) if length else b"{}"
+            supplied = json.loads(body.decode("utf-8"))
+            scenario = load_scenario() if not supplied else supplied
+            if path == "/optimise":
+                self._send_json(solve_scenario(scenario))
+            else:
+                self._send_json(run_adaptive_job(scenario))
         except ScenarioError as exc:
             self._send_json({"error": str(exc)}, 400)
         except InfeasibleError as exc:
             self._send_json({"error": str(exc)}, 422)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            self._send_json({"error": f"Invalid JSON request: {exc}"}, 400)
+        except RuntimeError as exc:
+            self._send_json({"error": str(exc)}, 503)
 
 
 def create_server(host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPServer:

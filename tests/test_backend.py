@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import unittest
 
-from backend import load_scenario, minutes_from_clock, solve_scenario
+from backend import load_scenario, minutes_from_clock, run_adaptive_job, solve_scenario, solver_capabilities
 
 
 class RoutingSolverTests(unittest.TestCase):
@@ -90,6 +90,15 @@ class RoutingSolverTests(unittest.TestCase):
             result["unserved_stores"][0]["store_id"], impossible_store["id"]
         )
         self.assertIn("time window", result["unserved_stores"][0]["reason"])
+
+    def test_adaptive_job_runs_agents_and_reports_only_integrated_solvers(self) -> None:
+        job = run_adaptive_job(self.scenario)
+        self.assertEqual(job["status"], "completed")
+        self.assertEqual(job["profile"]["locations"], len(self.scenario["stores"]))
+        self.assertEqual(job["plan"]["selected_solvers"], ["ortools"])
+        self.assertEqual(job["evaluation"]["independent_validation"], "passed")
+        self.assertIn("pyvrp", job["plan"]["rejected_solvers"])
+        self.assertEqual(set(solver_capabilities()), {"ortools", "pyvrp", "vroom"})
 
 
 if __name__ == "__main__":

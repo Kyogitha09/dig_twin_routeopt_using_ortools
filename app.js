@@ -605,21 +605,49 @@ function resetSimulation() {
   renderEventLog();
 }
 
+function renderOrchestration(job) {
+  element("intelligenceSection").hidden = false;
+  element("jobBadge").textContent = job.id.slice(0, 8);
+  const rows = [
+    ["Agent 1 · Problem understanding", `${job.profile.problem_type.join(", ")} · ${job.profile.locations} locations · ${job.profile.vehicles} vehicles`, `Constraints: ${job.profile.constraints.join(", ")}`],
+    ["Agent 2 · Solver selection", `Selected: ${job.plan.selected_solvers.join(", ") || "none"} · ${job.plan.mode}`, `${Object.entries(job.plan.rejected_solvers).map(([name, reason]) => `${name}: ${reason}`).join("; ") || job.plan.reason}`],
+    ["Agent 3 · Adaptive execution", job.executions.map((run) => `${run.solver}: ${run.status} (${run.runtime_seconds}s)`).join(" · "), job.plan.reason],
+    ["Agent 4 · Evaluation", `${job.evaluation.independent_validation} · ${job.evaluation.feasible_routes} routes validated`, job.evaluation.recommendation],
+  ];
+  element("agentTrace").innerHTML = rows.map(([title, summary, detail]) => `<article class="agent-row"><strong>${title}</strong><span>${summary}</span><small>${detail}</small></article>`).join("");
+}
+
+async function loadCapabilities() {
+  const response = await fetch("/api/health");
+  const data = await response.json();
+  element("solverAvailability").innerHTML = Object.entries(data.solvers).map(([name, info]) => `<div><b>${name}</b><span class="${info.available ? "available" : "unavailable"}">${info.available ? (info.adapter === "native" ? "Available · integrated" : "Installed · adapter pending") : "Unavailable"}</span></div>`).join("");
+}
+
+async function loadHistory() {
+  const response = await fetch("/api/history");
+  const data = await response.json();
+  const panel = element("historyList");
+  panel.hidden = !panel.hidden;
+  panel.innerHTML = data.jobs.length ? data.jobs.map((job) => `<div><b>${job.scenario_id}</b><span>${new Date(job.created_at).toLocaleString()} · ${job.result.totals.served_stores} served · ${job.result.totals.distance_km} km</span></div>`).join("") : "No optimisation runs saved yet.";
+}
+
 async function optimise() {
   const button = element("optimiseBtn");
   if (state.playing) setPlaying(false);
   setSimulationControls(false);
   button.disabled = true;
   button.textContent = "Optimising…";
-  setStatus("Solving the fixed sample with OR-Tools…");
+  setStatus("Running adaptive orchestration workflow…");
   try {
-    const response = await fetch("/optimise", {
+    const response = await fetch("/api/optimise", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: "{}",
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+    renderOrchestration(payload);
+    payload = payload.result;
     state.result = payload;
     state.selectedTruckId = null;
     const activeRoutes = payload.routes.filter((route) => route.used);
@@ -647,7 +675,7 @@ async function optimise() {
     setStatus(error instanceof Error ? error.message : "Optimisation failed.", "error");
   } finally {
     button.disabled = false;
-    button.innerHTML = "<span aria-hidden=\"true\">✦</span> Optimise";
+    button.innerHTML = "<span aria-hidden=\"true\">✦</span> Run adaptive optimisation";
     setSimulationControls(
       Boolean(state.result && state.result.routes.some((route) => route.used)),
     );
@@ -674,6 +702,8 @@ async function initialise() {
       renderTruckPlans();
       renderMap();
     });
+    element("historyRefresh").addEventListener("click", () => loadHistory().catch((error) => setStatus(error.message, "error")));
+    loadCapabilities().catch((error) => { element("solverAvailability").textContent = `Capability check failed: ${error.message}`; });
   } catch (error) {
     setStatus(error instanceof Error ? error.message : "Application could not be initialized.", "error");
     element("optimiseBtn").disabled = true;
